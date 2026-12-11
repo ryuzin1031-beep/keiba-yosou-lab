@@ -1,0 +1,600 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>競馬予想力ラボ</title>
+<meta name="description" content="能力・展開・馬場・血統・馬券まで、競馬の予想力を順番に鍛える学習サイト">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#f6f4ee; --surface:#ffffff; --surface2:#f0ede4; --line:#e2ddd0;
+  --text:#1d2420; --sub:#5d6660; --muted:#8a918c;
+  --brand:#0e6b43; --brand2:#139a5f; --brand-soft:#e3f2ea;
+  --accent:#c8871a; --accent-soft:#fbf0dc;
+  --red:#c0392b; --red-soft:#fbe7e4; --blue:#2463a6; --blue-soft:#e4eef9;
+  --hl:linear-gradient(transparent 58%, #ffe08a 58%);
+  --shadow:0 1px 2px rgba(0,0,0,.04), 0 4px 14px rgba(0,0,0,.05);
+  --r:14px;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#121614; --surface:#1a201d; --surface2:#222a26; --line:#2f3833;
+    --text:#e8ece9; --sub:#a9b3ad; --muted:#7e8883;
+    --brand:#3fbf86; --brand2:#5fd49f; --brand-soft:#1d3329;
+    --accent:#e2a443; --accent-soft:#3a2f1c;
+    --red:#ef7a6c; --red-soft:#3b2421; --blue:#77aef0; --blue-soft:#1e2c3d;
+    --hl:linear-gradient(transparent 58%, rgba(226,164,67,.45) 58%);
+    --shadow:0 1px 2px rgba(0,0,0,.3), 0 4px 14px rgba(0,0,0,.25);
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#121614; --surface:#1a201d; --surface2:#222a26; --line:#2f3833;
+  --text:#e8ece9; --sub:#a9b3ad; --muted:#7e8883;
+  --brand:#3fbf86; --brand2:#5fd49f; --brand-soft:#1d3329;
+  --accent:#e2a443; --accent-soft:#3a2f1c;
+  --red:#ef7a6c; --red-soft:#3b2421; --blue:#77aef0; --blue-soft:#1e2c3d;
+  --hl:linear-gradient(transparent 58%, rgba(226,164,67,.45) 58%);
+  --shadow:0 1px 2px rgba(0,0,0,.3), 0 4px 14px rgba(0,0,0,.25);
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--text);font-family:"Noto Sans JP",system-ui,-apple-system,"Hiragino Sans",sans-serif;line-height:1.85;font-size:16px}
+a{color:var(--brand);text-decoration:none}
+a:hover{text-decoration:underline}
+button{font:inherit;color:inherit}
+
+/* ===== header ===== */
+.top{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.top-in{max-width:1180px;margin:0 auto;display:flex;align-items:center;gap:14px;padding:10px 16px}
+.logo{display:flex;align-items:center;gap:10px;font-weight:900;font-size:18px;color:var(--text);white-space:nowrap}
+.logo:hover{text-decoration:none}
+.logo-mark{width:34px;height:34px;border-radius:10px;background:var(--brand);color:#fff;display:grid;place-items:center;font-size:18px}
+.logo small{display:block;font-size:10.5px;font-weight:500;color:var(--sub);letter-spacing:.08em;line-height:1.2}
+.search{flex:1;max-width:380px;margin-left:auto;position:relative}
+.search input{width:100%;padding:9px 14px 9px 36px;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:var(--text);font:inherit;font-size:14px}
+.search input:focus{outline:2px solid var(--brand2);outline-offset:1px}
+.search svg{position:absolute;left:12px;top:50%;transform:translateY(-50%);width:16px;height:16px;color:var(--muted)}
+.search-res{position:absolute;top:calc(100% + 6px);left:0;right:0;background:var(--surface);border:1px solid var(--line);border-radius:12px;box-shadow:var(--shadow);max-height:60vh;overflow:auto;display:none}
+.search-res.show{display:block}
+.search-res a{display:block;padding:10px 14px;border-bottom:1px solid var(--line);color:var(--text);font-size:14px;line-height:1.5}
+.search-res a:last-child{border-bottom:0}
+.search-res a:hover{background:var(--surface2);text-decoration:none}
+.search-res .k{font-size:11px;color:var(--muted);display:block}
+.theme-btn,.menu-btn{border:1px solid var(--line);background:var(--surface);border-radius:10px;width:38px;height:38px;display:grid;place-items:center;cursor:pointer;flex:none}
+.menu-btn{display:none}
+
+/* ===== layout ===== */
+.wrap{max-width:1180px;margin:0 auto;display:grid;grid-template-columns:250px minmax(0,1fr);gap:32px;padding:24px 16px 80px}
+.side{position:sticky;top:76px;align-self:start;max-height:calc(100vh - 92px);overflow:auto;padding-bottom:20px}
+.side h4{font-size:11px;letter-spacing:.12em;color:var(--muted);margin:18px 8px 6px;font-weight:700}
+.side a{display:flex;align-items:center;gap:10px;padding:7px 10px;border-radius:10px;color:var(--text);font-size:14px;line-height:1.4}
+.side a:hover{background:var(--surface2);text-decoration:none}
+.side a.on{background:var(--brand-soft);color:var(--brand);font-weight:700}
+.side .n{font-size:12px;width:22px;height:22px;border-radius:7px;background:var(--surface2);display:grid;place-items:center;flex:none;color:var(--sub)}
+.side a.on .n{background:var(--brand);color:#fff}
+.side .cnt{margin-left:auto;font-size:11px;color:var(--muted)}
+main{min-width:0}
+
+/* ===== common ===== */
+.crumb{font-size:13px;color:var(--muted);margin-bottom:10px}
+.crumb a{color:var(--sub)}
+h1.page{font-size:clamp(24px,4vw,32px);line-height:1.4;margin:0 0 8px;font-weight:900;letter-spacing:.01em}
+.lead{color:var(--sub);margin:0 0 24px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow)}
+.tag{display:inline-block;font-size:11.5px;font-weight:700;padding:2px 9px;border-radius:999px;background:var(--surface2);color:var(--sub);line-height:1.6;white-space:nowrap}
+.tag.lv1{background:var(--brand-soft);color:var(--brand)}
+.tag.lv2{background:var(--blue-soft);color:var(--blue)}
+.tag.lv3{background:var(--accent-soft);color:var(--accent)}
+.tag.lv4{background:var(--red-soft);color:var(--red)}
+.tag.soon{background:transparent;border:1px dashed var(--line);color:var(--muted)}
+.tag.done{background:var(--brand);color:#fff}
+
+/* ===== home ===== */
+.hero{padding:34px 30px;border-radius:20px;background:linear-gradient(135deg,#0e6b43,#0b4f33);color:#fff;position:relative;overflow:hidden;margin-bottom:26px}
+.hero::after{content:"";position:absolute;right:-60px;bottom:-90px;width:300px;height:300px;border-radius:50%;border:38px solid rgba(255,255,255,.07)}
+.hero .eyebrow{font-size:12px;letter-spacing:.16em;opacity:.8;font-weight:700}
+.hero h1{font-size:clamp(24px,4.4vw,36px);line-height:1.4;margin:8px 0 10px;font-weight:900}
+.hero p{margin:0 0 20px;opacity:.9;max-width:560px}
+.hero .btns{display:flex;gap:10px;flex-wrap:wrap;position:relative;z-index:1}
+.btn{display:inline-flex;align-items:center;gap:8px;padding:10px 18px;border-radius:999px;font-weight:700;font-size:14px;border:0;cursor:pointer}
+.btn.w{background:#fff;color:#0b4f33}
+.btn.o{background:rgba(255,255,255,.12);color:#fff;border:1px solid rgba(255,255,255,.35)}
+.btn.g{background:var(--brand);color:#fff}
+.btn:hover{text-decoration:none;filter:brightness(1.05)}
+.prog{display:flex;align-items:center;gap:14px;padding:16px 20px;margin-bottom:28px}
+.prog .bar{flex:1;height:10px;border-radius:999px;background:var(--surface2);overflow:hidden}
+.prog .bar i{display:block;height:100%;background:var(--brand2);border-radius:999px;transition:width .4s}
+.prog b{font-size:20px}
+.prog .s{font-size:13px;color:var(--sub)}
+.sec-h{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin:30px 0 12px}
+.sec-h h2{font-size:20px;margin:0;font-weight:900}
+.sec-h a{font-size:13px}
+.cats{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px}
+.cat{padding:18px 18px 16px;display:flex;flex-direction:column;gap:6px;color:var(--text);transition:transform .15s,border-color .15s}
+.cat:hover{text-decoration:none;transform:translateY(-2px);border-color:var(--brand2)}
+.cat .hd{display:flex;align-items:center;gap:10px}
+.cat .ic{width:40px;height:40px;border-radius:12px;background:var(--brand-soft);display:grid;place-items:center;font-size:20px;flex:none}
+.cat .no{font-size:11px;color:var(--muted);font-weight:700;letter-spacing:.1em}
+.cat h3{margin:0;font-size:16.5px;line-height:1.4}
+.cat p{margin:0;font-size:13px;color:var(--sub);line-height:1.65}
+.cat .meta{margin-top:auto;padding-top:8px;display:flex;gap:6px;align-items:center;font-size:12px;color:var(--muted)}
+.cat .mini{flex:1;height:5px;background:var(--surface2);border-radius:9px;overflow:hidden}
+.cat .mini i{display:block;height:100%;background:var(--brand2)}
+.steps{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.step{padding:16px}
+.step .lv{margin-bottom:6px}
+.step h3{margin:0 0 4px;font-size:15.5px}
+.step p{margin:0;font-size:13px;color:var(--sub);line-height:1.6}
+
+/* ===== list ===== */
+.group-h{font-size:14px;font-weight:900;color:var(--sub);margin:26px 0 8px;padding-left:10px;border-left:4px solid var(--brand2)}
+.lessons{display:flex;flex-direction:column;gap:8px}
+.lesson{display:flex;align-items:center;gap:14px;padding:14px 16px;color:var(--text)}
+a.lesson:hover{text-decoration:none;border-color:var(--brand2)}
+.lesson .num{font-size:12px;font-weight:700;color:var(--muted);min-width:20px;text-align:right}
+.lesson .t{flex:1;min-width:0;line-height:1.5}
+.lesson .t b{display:block;font-size:15px}
+.lesson .t span{font-size:12.5px;color:var(--muted)}
+.lesson .r{display:flex;gap:6px;align-items:center;flex-wrap:wrap;justify-content:flex-end}
+.lesson.off{opacity:.62}
+.chk{width:22px;height:22px;border-radius:50%;border:2px solid var(--line);flex:none;display:grid;place-items:center;font-size:12px;color:#fff}
+.chk.on{background:var(--brand2);border-color:var(--brand2)}
+
+/* ===== doc ===== */
+.doc-head{margin-bottom:22px}
+.doc-head .meta{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.doc{padding:30px clamp(18px,4vw,40px)}
+.doc>:first-child{margin-top:0}
+.doc h2{font-size:21px;line-height:1.45;margin:40px 0 14px;padding-bottom:8px;border-bottom:2px solid var(--line);font-weight:900}
+.doc h2.part{font-size:23px;border:0;padding:16px 18px;border-radius:12px;background:var(--brand);color:#fff;margin-top:48px}
+.doc h3{font-size:17.5px;margin:30px 0 10px;padding-left:12px;border-left:4px solid var(--brand2);line-height:1.5}
+.doc h4{font-size:16px;margin:22px 0 8px}
+.doc p{margin:0 0 14px}
+.doc p.arrow{background:var(--brand-soft);border-radius:10px;padding:10px 14px;font-weight:500}
+.doc ul,.doc ol{margin:0 0 16px;padding-left:1.4em}
+.doc li{margin:3px 0}
+.doc li>ul,.doc li>ol{margin:4px 0}
+.doc hr{border:0;border-top:1px dashed var(--line);margin:30px 0}
+.doc strong{font-weight:700}
+.doc .hl{background:var(--hl);font-weight:700;padding:0 1px}
+.doc code{background:var(--surface2);padding:1px 6px;border-radius:5px;font-size:.9em}
+.tbl{overflow-x:auto;margin:0 0 18px;border:1px solid var(--line);border-radius:10px;-webkit-overflow-scrolling:touch}
+.doc table{border-collapse:collapse;width:100%;font-size:14px;line-height:1.55}
+.doc th,.doc td{padding:9px 12px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+.doc th{background:var(--surface2);font-weight:700;white-space:nowrap}
+.doc tr:last-child td{border-bottom:0}
+.doc td:not(:first-child){white-space:nowrap}
+.doc td:first-child,.doc th:first-child{min-width:7.5em}
+.doc tbody tr:nth-child(even) td{background:color-mix(in srgb,var(--surface2) 40%,transparent)}
+.co{border-radius:12px;padding:14px 18px;margin:0 0 18px;border:1px solid var(--line);background:var(--surface2)}
+.co .ct{font-weight:900;font-size:14.5px;margin-bottom:6px;display:flex;align-items:center;gap:8px}
+.co>:last-child,.co .cb>:last-child{margin-bottom:0}
+.co.point{background:var(--brand-soft);border-color:transparent}
+.co.point .ct{color:var(--brand)}
+.co.work{background:var(--blue-soft);border-color:transparent}
+.co.work .ct{color:var(--blue)}
+.co.ng{background:var(--red-soft);border-color:transparent}
+.co.ng .ct{color:var(--red)}
+.co.note{background:var(--accent-soft);border-color:transparent}
+.co.note .ct{color:var(--accent)}
+details.co summary{cursor:pointer;font-weight:900;font-size:14.5px;color:var(--brand)}
+details.co[open] summary{margin-bottom:8px}
+blockquote.q{margin:0 0 16px;padding:4px 16px;border-left:4px solid var(--line);color:var(--sub)}
+.doc-foot{display:flex;flex-direction:column;gap:14px;margin-top:22px}
+.done-btn{align-self:center;display:inline-flex;align-items:center;gap:8px;padding:12px 26px;border-radius:999px;border:2px solid var(--brand2);background:var(--surface);color:var(--brand);font-weight:700;cursor:pointer}
+.done-btn.on{background:var(--brand2);color:#fff}
+.pn{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.pn a{padding:14px 16px;color:var(--text);line-height:1.5}
+.pn a:hover{text-decoration:none;border-color:var(--brand2)}
+.pn small{display:block;color:var(--muted);font-size:12px}
+.pn .nx{text-align:right}
+
+/* ===== glossary ===== */
+.gl-filter{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:16px}
+.chip{border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:5px 13px;font-size:13px;cursor:pointer}
+.chip.on{background:var(--brand);border-color:var(--brand);color:#fff}
+.gl{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:10px}
+.gl .card{padding:14px 16px}
+.gl h3{margin:0;font-size:16px;line-height:1.5}
+.gl .y{font-size:11.5px;color:var(--muted);font-weight:400;margin-left:6px}
+.gl p{margin:6px 0 0;font-size:14px;color:var(--sub);line-height:1.7}
+.gl .tag{margin-top:8px}
+.gl-input{width:100%;max-width:420px;padding:10px 14px;border-radius:10px;border:1px solid var(--line);background:var(--surface);color:var(--text);font:inherit;margin-bottom:12px}
+
+/* ===== tools ===== */
+.tools{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}
+.tool{padding:18px}
+.tool .ic{font-size:26px}
+.tool h3{margin:6px 0 4px;font-size:16px}
+.tool p{margin:0 0 10px;font-size:13.5px;color:var(--sub);line-height:1.65}
+
+.empty{padding:40px 20px;text-align:center;color:var(--sub)}
+.foot{border-top:1px solid var(--line);padding:24px 16px;text-align:center;color:var(--muted);font-size:12px}
+
+/* ===== mobile ===== */
+@media (max-width: 900px){
+  .wrap{grid-template-columns:1fr;padding-top:16px}
+  .side{position:fixed;inset:0 auto 0 0;top:0;width:280px;max-height:none;height:100%;background:var(--surface);z-index:40;padding:16px 12px 30px;transform:translateX(-102%);transition:transform .25s;box-shadow:var(--shadow)}
+  .side.open{transform:none}
+  .scrim{position:fixed;inset:0;background:rgba(0,0,0,.35);z-index:30;display:none}
+  .scrim.show{display:block}
+  .menu-btn{display:grid}
+  .steps{grid-template-columns:1fr 1fr}
+  .logo small{display:none}
+  .search{max-width:none}
+}
+@media (max-width: 560px){
+  body{font-size:15.5px}
+  .logo span.nm{display:none}
+  .hero{padding:26px 20px}
+  .steps{grid-template-columns:1fr}
+  .pn{grid-template-columns:1fr}
+  .lesson{flex-wrap:wrap}
+  .lesson .r{width:100%;justify-content:flex-start;padding-left:34px}
+  .doc{padding:22px 16px}
+  .doc h2.part{font-size:19px}
+}
+.lock{text-align:center;padding:24px 8px}.lock-ic{font-size:40px}.lock h2{margin:8px 0 12px}.lock p{color:var(--sub);margin:0 0 10px}
+.lock-f{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:16px 0 6px}.lock-f input{font:inherit;padding:10px 14px;border-radius:10px;border:1px solid var(--line,#ccc);background:var(--surface,#fff);color:inherit;min-width:220px}
+.lock-err{color:#c0392b;min-height:1.4em;font-size:14px;margin-bottom:8px}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="top-in">
+    <button class="menu-btn" id="menuBtn" aria-label="メニュー">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+    </button>
+    <a class="logo" href="#/"><span class="logo-mark">🏇</span><span class="nm">競馬予想力ラボ<small>KEIBA YOSOU LAB</small></span></a>
+    <div class="search">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+      <input id="q" type="search" placeholder="レッスン・用語を検索" autocomplete="off">
+      <div class="search-res" id="qres"></div>
+    </div>
+    <button class="theme-btn" id="themeBtn" aria-label="表示切替" title="ライト／ダーク切替">◐</button>
+  </div>
+</header>
+<div class="scrim" id="scrim"></div>
+<div class="wrap">
+  <nav class="side" id="side"></nav>
+  <main id="main"></main>
+</div>
+<footer class="foot">競馬予想力ラボ ｜ データは各記事に記載の出典をもとに作成しています。馬券の購入は20歳になってから、無理のない範囲で。</footer>
+
+<script src="access.js" onerror="void 0"></script>
+<script src="catalog.js"></script>
+<script src="glossary.js"></script>
+<script src="tools.js"></script>
+<script>
+(function(){
+const CATS = window.KLAB_CATS, LESSONS = window.KLAB_LESSONS, GLOSSARY = window.KLAB_GLOSSARY || [];
+const LV = { "初級":"lv1", "中級":"lv2", "上級":"lv3", "実践":"lv4", "資料":"" };
+const $ = (s, el=document) => el.querySelector(s);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
+
+/* ---------- 読了の保存（この端末だけ） ---------- */
+const store = {
+  get(){ try { return JSON.parse(localStorage.getItem("klab-done") || "{}"); } catch(e){ return {}; } },
+  set(v){ try { localStorage.setItem("klab-done", JSON.stringify(v)); } catch(e){} }
+};
+let DONE = store.get();
+const isDone = id => !!DONE[id];
+function toggleDone(id){ if (DONE[id]) delete DONE[id]; else DONE[id] = 1; store.set(DONE); }
+
+/* ---------- テーマ ---------- */
+(function(){
+  let t = null; try { t = localStorage.getItem("klab-theme"); } catch(e){}
+  if (t) document.documentElement.setAttribute("data-theme", t);
+  $("#themeBtn").onclick = () => {
+    const cur = document.documentElement.getAttribute("data-theme") ||
+      (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+    const nx = cur === "dark" ? "light" : "dark";
+    document.documentElement.setAttribute("data-theme", nx);
+    try { localStorage.setItem("klab-theme", nx); } catch(e){}
+  };
+})();
+
+/* ---------- Markdown ---------- */
+function inline(s){
+  s = esc(s);
+  s = s.replace(/`([^`]+)`/g, "<code>$1</code>");
+  s = s.replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>");
+  s = s.replace(/【([^】]+)】/g, '<span class="hl">$1</span>');
+  s = s.replace(/\[([^\]]+)\]\(([^)\s]+)\)/g, (m, t, u) => {
+    const ext = /^https?:/.test(u);
+    return '<a href="' + u + '"' + (ext ? ' target="_blank" rel="noopener"' : "") + ">" + t + "</a>";
+  });
+  return s;
+}
+const CALLOUT = { POINT:["point","💡"], NOTE:["note","📌"], WORK:["work","✏️"], NG:["ng","⚠️"], ANSWER:["answer","✅"] };
+function md(src){
+  const L = src.replace(/\r/g, "").split("\n");
+  const out = []; let i = 0;
+  const isTable = k => /^\s*\|/.test(L[k] || "");
+  const isList = k => /^(\s*)(-|\d+\.)\s+/.test(L[k] || "");
+  const isBlockStart = k => /^(#{1,4})\s/.test(L[k]) || /^-{3,}\s*$/.test(L[k]) || isTable(k) || /^>/.test(L[k]) || isList(k);
+  while (i < L.length){
+    const line = L[i];
+    if (/^\s*$/.test(line)) { i++; continue; }
+    let m;
+    if ((m = line.match(/^(#{1,4})\s+(.*)$/))) {
+      const n = m[1].length;
+      if (n === 1) out.push('<h2 class="part">' + inline(m[2]) + "</h2>");
+      else out.push("<h" + n + ">" + inline(m[2]) + "</h" + n + ">");
+      i++; continue;
+    }
+    if (/^-{3,}\s*$/.test(line)) { out.push("<hr>"); i++; continue; }
+    if (isTable(i)) {
+      const rows = [];
+      while (isTable(i)) { rows.push(L[i]); i++; }
+      const cells = r => r.trim().replace(/^\|/, "").replace(/\|$/, "").split("|").map(c => c.trim());
+      let html = '<div class="tbl"><table>';
+      let body = rows;
+      if (rows.length > 1 && /^[\s|:-]+$/.test(rows[1])) {
+        html += "<thead><tr>" + cells(rows[0]).map(c => "<th>" + inline(c) + "</th>").join("") + "</tr></thead>";
+        body = rows.slice(2);
+      }
+      html += "<tbody>" + body.map(r => "<tr>" + cells(r).map(c => "<td>" + inline(c) + "</td>").join("") + "</tr>").join("") + "</tbody></table></div>";
+      out.push(html); continue;
+    }
+    if (/^>/.test(line)) {
+      const buf = [];
+      while (i < L.length && /^>/.test(L[i])) { buf.push(L[i].replace(/^>\s?/, "")); i++; }
+      const head = buf[0].match(/^\[!(\w+)\]\s*(.*)$/);
+      if (head && CALLOUT[head[1].toUpperCase()]) {
+        const [cls, ic] = CALLOUT[head[1].toUpperCase()];
+        const title = head[2] || "";
+        const inner = md(buf.slice(1).join("\n"));
+        if (cls === "answer") out.push('<details class="co point"><summary>' + ic + " " + inline(title || "解答を見る") + '</summary><div class="cb">' + inner + "</div></details>");
+        else out.push('<div class="co ' + cls + '">' + (title ? '<div class="ct">' + ic + " " + inline(title) + "</div>" : "") + '<div class="cb">' + inner + "</div></div>");
+      } else out.push('<blockquote class="q">' + md(buf.join("\n")) + "</blockquote>");
+      continue;
+    }
+    if (isList(i)) {
+      const items = [];
+      while (i < L.length && isList(i)) {
+        const mm = L[i].match(/^(\s*)(-|\d+\.)\s+(.*)$/);
+        items.push({ ind: mm[1].length, ord: mm[2] !== "-", text: mm[3] }); i++;
+      }
+      const build = (s, ind) => {
+        const tag = items[s].ord ? "ol" : "ul";
+        let h = "<" + tag + ">", k = s;
+        while (k < items.length && items[k].ind >= ind) {
+          if (items[k].ind > ind) {
+            const r = build(k, items[k].ind);
+            h = h.replace(/<\/li>$/, r[0] + "</li>"); k = r[1]; continue;
+          }
+          h += "<li>" + inline(items[k].text) + "</li>"; k++;
+        }
+        return [h + "</" + tag + ">", k];
+      };
+      out.push(build(0, items[0].ind)[0]); continue;
+    }
+    const buf = [];
+    while (i < L.length && !/^\s*$/.test(L[i]) && !(buf.length && isBlockStart(i))) { buf.push(L[i]); i++; }
+    const cls = /^→/.test(buf[0]) ? ' class="arrow"' : "";
+    out.push("<p" + cls + ">" + buf.map(inline).join("<br>") + "</p>");
+  }
+  return out.join("\n");
+}
+
+/* ---------- 共通 ---------- */
+const catOf = id => CATS.find(c => c.id === id);
+const lessonsOf = id => LESSONS.filter(l => l.cat === id);
+const lvTag = lv => lv && lv !== "資料" ? '<span class="tag ' + LV[lv] + '">' + lv + "</span>" : (lv === "資料" ? '<span class="tag">データ</span>' : "");
+function catStat(id){
+  const ls = lessonsOf(id), op = ls.filter(l => l.open);
+  return { all: ls.length, open: op.length, done: op.filter(l => isDone(l.id)).length };
+}
+function lessonRow(l, idx){
+  const st = (l.open ? (isDone(l.id) ? '<span class="tag done">読了</span>' : "") : '<span class="tag soon">準備中</span>') + (ACC && isLocked(l) ? '<span class="tag">🔒</span>' : "");
+  const inner = '<span class="chk ' + (isDone(l.id) ? "on" : "") + '">' + (isDone(l.id) ? "✓" : "") + "</span>" +
+    '<div class="t"><b>' + esc(l.title) + "</b>" + (l.desc ? "<span>" + esc(l.desc) + "</span>" : "") + "</div>" +
+    '<div class="r">' + lvTag(l.level) + (l.time ? '<span class="tag">' + esc(l.time) + "</span>" : "") + st + "</div>";
+  return l.open ? '<a class="card lesson" href="#/l/' + l.id + '">' + inner + "</a>" : '<div class="card lesson off">' + inner + "</div>";
+}
+
+/* ---------- サイドバー ---------- */
+function renderSide(route){
+  const a = (href, n, t, on, cnt) => '<a href="' + href + '" class="' + (on ? "on" : "") + '"><span class="n">' + n + "</span>" + t + (cnt ? '<span class="cnt">' + cnt + "</span>" : "") + "</a>";
+  let curCat = route.type === "cat" ? route.id : route.type === "lesson" ? ((LESSONS.find(l => l.id === route.id) || {}).cat) : null;
+  let h = "<h4>はじめに</h4>" +
+    a("#/", "⌂", "トップ", route.type === "home") +
+    a("#/roadmap", "→", "学習ロードマップ", route.type === "roadmap") +
+    a("#/glossary", "あ", "用語集", route.type === "glossary", GLOSSARY.length) +
+    a("#/tools", "⚙", "ツール", (route.type === "tools" || route.type === "tool")) +
+    "<h4>カテゴリ</h4>";
+  CATS.forEach(c => { const s = catStat(c.id); h += a("#/c/" + c.id, c.no, c.title, curCat === c.id, s.open + "/" + s.all); });
+  $("#side").innerHTML = h;
+}
+
+/* ---------- 画面 ---------- */
+function viewHome(){
+  const open = LESSONS.filter(l => l.open), done = open.filter(l => isDone(l.id)).length;
+  const pct = open.length ? Math.round(done / open.length * 100) : 0;
+  let h = '<section class="hero"><div class="eyebrow">KEIBA YOSOU LAB</div>' +
+    "<h1>なんとなくの予想を、<br>根拠のある予想に。</h1>" +
+    "<p>能力・展開・馬場・血統・騎手・馬券の組み立て方まで。競馬の予想に必要な力を、9つのカテゴリで順番に鍛えます。</p>" +
+    '<div class="btns"><a class="btn w" href="#/l/kiso-01">まずはここから</a><a class="btn o" href="#/l/kiso-02">予想の手順を見る</a><a class="btn o" href="#/roadmap">ロードマップ</a></div></section>';
+  h += '<div class="card prog"><div><div class="s">あなたの学習状況</div><b>' + done + " / " + open.length + '</b> <span class="s">レッスン読了</span></div><div class="bar"><i style="width:' + pct + '%"></i></div><b>' + pct + "%</b></div>";
+  h += '<div class="sec-h"><h2>9つのカテゴリ</h2></div><div class="cats">';
+  CATS.forEach(c => {
+    const s = catStat(c.id), p = s.open ? Math.round(s.done / s.open * 100) : 0;
+    h += '<a class="card cat" href="#/c/' + c.id + '"><div class="hd"><div class="ic">' + c.icon + '</div><div><div class="no">' + c.no + " " + esc(c.en) + "</div><h3>" + esc(c.title) + "</h3></div></div><p>" + esc(c.desc) + '</p><div class="meta"><span>公開 ' + s.open + " / " + s.all + '</span><span class="mini"><i style="width:' + p + '%"></i></span></div></a>';
+  });
+  h += "</div>";
+  h += '<div class="sec-h"><h2>学習の流れ</h2><a href="#/roadmap">ロードマップを見る →</a></div><div class="steps">';
+  window.KLAB_LEVELS.forEach(v => {
+    h += '<div class="card step"><div class="lv">' + lvTag(v.lv) + "</div><h3>" + esc(v.goal) + "</h3><p>" + esc(v.desc) + "</p></div>";
+  });
+  h += "</div>";
+  const recent = LESSONS.filter(l => l.open && l.cat === "butai").slice(-6).reverse();
+  h += '<div class="sec-h"><h2>コース・重賞データ</h2><a href="#/c/butai">すべて見る →</a></div><div class="lessons">' + recent.map(lessonRow).join("") + "</div>";
+  return h;
+}
+function viewCat(id){
+  const c = catOf(id); if (!c) return viewNotFound();
+  const ls = lessonsOf(id);
+  let h = '<div class="crumb"><a href="#/">トップ</a> ／ カテゴリ</div><h1 class="page">' + c.icon + " " + c.no + " " + esc(c.title) + '</h1><p class="lead">' + esc(c.desc) + "</p>";
+  let grp = null, html = "";
+  ls.forEach((l, i) => {
+    if (l.group && l.group !== grp) { if (grp !== null) html += "</div>"; html += '<div class="group-h">' + esc(l.group) + '</div><div class="lessons">'; grp = l.group; }
+    else if (grp === null && i === 0) { html += '<div class="lessons">'; grp = ""; }
+    html += lessonRow(l, i);
+  });
+  html += "</div>";
+  return h + html;
+}
+
+/* ---------- 有料パートのパスワード（公開版のみ。access.js があるときだけ働く） ---------- */
+const ACC = window.KLAB_ACCESS || null;
+const b64 = t => Uint8Array.from(atob(t), c => c.charCodeAt(0));
+function isPaid(l){ return !!(ACC && !ACC.free.includes(l.cat)); }
+function hasKey(){ return !!localStorage.getItem("klab-key-" + ACC.ver); }
+function isLocked(l){ return isPaid(l) && !hasKey(); }
+async function getKey(){ const raw = localStorage.getItem("klab-key-" + ACC.ver); return raw ? crypto.subtle.importKey("raw", b64(raw), "AES-GCM", false, ["decrypt"]) : null; }
+async function decrypt(key, data){ const a = b64(data); return new TextDecoder().decode(await crypto.subtle.decrypt({ name: "AES-GCM", iv: a.slice(0, 12) }, key, a.slice(12))); }
+async function unlock(pass){
+  const base = await crypto.subtle.importKey("raw", new TextEncoder().encode(pass.trim()), "PBKDF2", false, ["deriveKey"]);
+  const key = await crypto.subtle.deriveKey({ name: "PBKDF2", salt: b64(ACC.salt), iterations: ACC.iter, hash: "SHA-256" }, base, { name: "AES-GCM", length: 256 }, true, ["decrypt"]);
+  try { if (await decrypt(key, ACC.check) !== "klab-ok") return false; } catch (e) { return false; }
+  const raw = new Uint8Array(await crypto.subtle.exportKey("raw", key));
+  localStorage.setItem("klab-key-" + ACC.ver, btoa(String.fromCharCode(...raw)));
+  return true;
+}
+function lockCard(){
+  const free = window.KLAB_CATS.filter(c => ACC.free.includes(c.id)).map(c => c.no + esc(c.title)).join("・");
+  return '<div class="lock"><div class="lock-ic">🔒</div><h2>この先は購入者限定です</h2><p>' + free + 'は無料で読めます。それ以外のレッスン・コースデータは、noteで購入した方だけが読めます。</p>' +
+    '<p>noteの記事に書かれているパスワードを入力してください。一度入力すると、このブラウザでは次回から入力不要です。</p>' +
+    '<form class="lock-f" id="lockF"><input id="lockP" type="password" autocomplete="current-password" placeholder="パスワード"><button class="btn g">ひらく</button></form><div class="lock-err" id="lockE"></div>' +
+    (ACC.note ? '<p><a class="btn" href="' + esc(ACC.note) + '" target="_blank" rel="noopener">noteで購入する</a></p>' : "") + "</div>";
+}
+async function loadBody(l){
+  if (!isPaid(l)) { const r = await fetch("content/" + l.id + ".md", { cache: "no-cache" }); if (!r.ok) throw 0; return r.text(); }
+  const r = await fetch("content/" + l.id + ".enc", { cache: "no-cache" }); if (!r.ok) throw 0;
+  return decrypt(await getKey(), await r.text());
+}
+function viewLesson(id){
+  const l = LESSONS.find(x => x.id === id); if (!l) return viewNotFound();
+  const c = catOf(l.cat);
+  const seq = LESSONS.filter(x => x.open);
+  const k = seq.indexOf(l), prev = seq[k - 1], next = seq[k + 1];
+  let h = '<div class="crumb"><a href="#/">トップ</a> ／ <a href="#/c/' + c.id + '">' + c.no + " " + esc(c.title) + "</a>" + (l.group ? " ／ " + esc(l.group) : "") + "</div>" +
+    '<div class="doc-head"><h1 class="page">' + esc(l.title) + '</h1><div class="meta">' + lvTag(l.level) + (l.time ? '<span class="tag">目安 ' + esc(l.time) + "</span>" : "") + "</div></div>";
+  if (!l.open) return h + '<div class="card empty">このレッスンは準備中です。</div>';
+  h += '<article class="card doc" id="doc"><div class="empty">読み込み中…</div></article>';
+  h += '<div class="doc-foot"><button class="done-btn ' + (isDone(l.id) ? "on" : "") + '" id="doneBtn">' + (isDone(l.id) ? "✓ 読了済み" : "読み終えたらチェック") + '</button><div class="pn">' +
+    (prev ? '<a class="card" href="#/l/' + prev.id + '"><small>← 前のレッスン</small>' + esc(prev.title) + "</a>" : "<span></span>") +
+    (next ? '<a class="card nx" href="#/l/' + next.id + '"><small>次のレッスン →</small>' + esc(next.title) + "</a>" : "<span></span>") + "</div></div>";
+  setTimeout(() => {
+    if (isLocked(l)) {
+      const d = $("#doc"); if (d) d.innerHTML = lockCard();
+      const f = $("#lockF");
+      if (f) f.onsubmit = async e => { e.preventDefault(); $("#lockE").textContent = "確認しています…"; if (await unlock($("#lockP").value)) render(); else $("#lockE").textContent = "パスワードがちがいます。"; };
+      return;
+    }
+    loadBody(l)
+      .then(t => { const d = $("#doc"); if (d) d.innerHTML = md(t); })
+      .catch(() => { const d = $("#doc"); if (d) d.innerHTML = '<div class="empty">本文を読み込めませんでした。ローカルで見る場合は、フォルダでサーバーを起動して開いてください。</div>'; });
+    const b = $("#doneBtn");
+    if (b) b.onclick = () => { toggleDone(l.id); b.classList.toggle("on", isDone(l.id)); b.textContent = isDone(l.id) ? "✓ 読了済み" : "読み終えたらチェック"; renderSide({ type: "lesson", id: l.id }); };
+  });
+  return h;
+}
+function viewRoadmap(){
+  let h = '<div class="crumb"><a href="#/">トップ</a></div><h1 class="page">学習ロードマップ</h1><p class="lead">上から順番に進めると、無理なく予想力が積み上がります。コース・重賞データは、予想するレースに合わせていつでも見られる資料です。</p>';
+  window.KLAB_LEVELS.forEach(v => {
+    const ls = LESSONS.filter(l => l.level === v.lv);
+    h += '<div class="group-h">' + v.lv + "：" + esc(v.goal) + '</div><p style="margin:0 0 10px;color:var(--sub);font-size:14px">' + esc(v.desc) + '</p><div class="lessons">' + ls.map(lessonRow).join("") + "</div>";
+  });
+  return h;
+}
+function viewGlossary(){
+  const kinds = ["すべて"].concat([...new Set(GLOSSARY.map(g => g.kind))]);
+  let h = '<div class="crumb"><a href="#/">トップ</a></div><h1 class="page">用語集</h1><p class="lead">レッスンに出てくる競馬用語を、やさしい言葉でまとめました（全' + GLOSSARY.length + "語）。</p>" +
+    '<input class="gl-input" id="glq" type="search" placeholder="用語を探す（例：上がり、バイアス）"><div class="gl-filter" id="glf">' +
+    kinds.map((k, i) => '<button class="chip ' + (i ? "" : "on") + '" data-k="' + esc(k) + '">' + esc(k) + "</button>").join("") + '</div><div class="gl" id="gl"></div>';
+  setTimeout(() => {
+    let kind = "すべて";
+    const draw = () => {
+      const q = ($("#glq").value || "").trim();
+      const list = GLOSSARY.filter(g => (kind === "すべて" || g.kind === kind) && (!q || (g.term + g.yomi + g.desc).includes(q)));
+      $("#gl").innerHTML = list.length ? list.map(g => '<div class="card" id="g-' + esc(g.term) + '"><h3>' + esc(g.term) + '<span class="y">' + esc(g.yomi) + "</span></h3><p>" + inline(g.desc) + '</p><span class="tag">' + esc(g.kind) + "</span></div>").join("") : '<div class="empty">見つかりませんでした。</div>';
+    };
+    $("#glq").oninput = draw;
+    $("#glf").onclick = e => { const b = e.target.closest(".chip"); if (!b) return; kind = b.dataset.k; [...$("#glf").children].forEach(x => x.classList.toggle("on", x === b)); draw(); };
+    const want = decodeURIComponent((location.hash.split("?q=")[1] || ""));
+    if (want) $("#glq").value = want;
+    draw();
+  });
+  return h;
+}
+function viewTools(){
+  let h = '<div class="crumb"><a href="#/">トップ</a></div><h1 class="page">ツール</h1><p class="lead">読むだけで終わらせず、手を動かして鍛えるためのツールです。順番に公開していきます。</p><div class="tools">';
+  window.KLAB_TOOLS.forEach(t => {
+    h += '<div class="card tool"><div class="ic">' + t.icon + "</div><h3>" + esc(t.title) + "</h3><p>" + esc(t.desc) + "</p>" + (t.open ? '<a class="btn g" href="#/t/' + t.id + '">使ってみる</a>' : '<span class="tag soon">準備中</span>') + "</div>";
+  });
+  return h + "</div>";
+}
+function viewNotFound(){ return '<div class="card empty">ページが見つかりませんでした。<br><a href="#/">トップへ戻る</a></div>'; }
+
+/* ---------- ルーター ---------- */
+function parse(){
+  const p = location.hash.replace(/^#\/?/, "").split("?")[0].split("/");
+  if (!p[0]) return { type: "home" };
+  if (p[0] === "c") return { type: "cat", id: p[1] };
+  if (p[0] === "l") return { type: "lesson", id: p[1] };
+  if (p[0] === "roadmap") return { type: "roadmap" };
+  if (p[0] === "glossary") return { type: "glossary" };
+  if (p[0] === "tools") return { type: "tools" };
+  if (p[0] === "t") return { type: "tool", id: p[1] };
+  return { type: "404" };
+}
+function render(){
+  const r = parse();
+  renderSide(r);
+  const v = { home: viewHome, roadmap: viewRoadmap, glossary: viewGlossary, tools: viewTools }[r.type];
+  const tk = r.type === "tool" && window.KLAB_TOOLKIT && window.KLAB_TOOLKIT[r.id];
+  if (tk) {
+    $("#main").innerHTML = '<div class="crumb"><a href="#/">トップ</a> ／ <a href="#/tools">ツール</a></div><h1 class="page">' + esc(tk.title) + '</h1><p class="lead">' + esc(tk.lead) + '</p><div id="toolRoot"></div>';
+    tk.mount($("#toolRoot"));
+  } else
+  $("#main").innerHTML = v ? v() : r.type === "cat" ? viewCat(r.id) : r.type === "lesson" ? viewLesson(r.id) : viewNotFound();
+  const t = r.type === "lesson" ? (LESSONS.find(l => l.id === r.id) || {}).title : r.type === "cat" ? (catOf(r.id) || {}).title : tk ? tk.title : null;
+  document.title = t ? t + " ｜ 競馬予想力ラボ" : "競馬予想力ラボ";
+  window.scrollTo(0, 0);
+  closeMenu();
+}
+window.addEventListener("hashchange", render);
+
+/* ---------- メニュー（スマホ） ---------- */
+function closeMenu(){ $("#side").classList.remove("open"); $("#scrim").classList.remove("show"); }
+$("#menuBtn").onclick = () => { $("#side").classList.add("open"); $("#scrim").classList.add("show"); };
+$("#scrim").onclick = closeMenu;
+
+/* ---------- 検索 ---------- */
+(function(){
+  const q = $("#q"), res = $("#qres");
+  q.addEventListener("input", () => {
+    const s = q.value.trim();
+    if (!s) { res.classList.remove("show"); return; }
+    const ls = LESSONS.filter(l => (l.title + (l.desc || "") + (l.group || "")).includes(s)).slice(0, 8)
+      .map(l => '<a href="' + (l.open ? "#/l/" + l.id : "#/c/" + l.cat) + '"><span class="k">' + esc(catOf(l.cat).title) + (l.open ? "" : "（準備中）") + "</span>" + esc(l.title) + "</a>");
+    const gs = GLOSSARY.filter(g => (g.term + g.yomi).includes(s)).slice(0, 5)
+      .map(g => '<a href="#/glossary?q=' + encodeURIComponent(g.term) + '"><span class="k">用語集</span>' + esc(g.term) + "</a>");
+    const all = ls.concat(gs);
+    res.innerHTML = all.length ? all.join("") : '<a><span class="k">見つかりませんでした</span></a>';
+    res.classList.add("show");
+  });
+  res.addEventListener("click", () => { res.classList.remove("show"); q.value = ""; });
+  document.addEventListener("click", e => { if (!e.target.closest(".search")) res.classList.remove("show"); });
+})();
+
+render();
+})();
+</script>
+</body>
+</html>
